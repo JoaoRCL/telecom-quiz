@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brazil Telecom Trivia</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f4f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  #quiz-wrap { background: #fff; border-radius: 16px; padding: 2rem; width: 100%; max-width: 660px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+  h1 { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .progress-bar-bg { height: 6px; background: #eee; border-radius: 99px; margin-bottom: 1.5rem; }
+  .progress-bar-fill { height: 6px; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .q-num { font-size: 13px; color: #888; }
+  .score-pill { font-size: 13px; font-weight: 500; background: #f4f4f0; border: 1px solid #ddd; border-radius: 99px; padding: 4px 12px; color: #333; }
+  .q-text { font-size: 17px; font-weight: 500; color: #111; line-height: 1.5; margin-bottom: 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn { text-align: left; background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 14px 18px; font-size: 15px; color: #222; cursor: pointer; transition: background 0.15s, border-color 0.15s; line-height: 1.4; }
+  .opt-btn:hover:not(:disabled) { background: #f9f9f7; border-color: #bbb; }
+  .opt-btn.correct { background: #E1F5EE; border-color: #1D9E75; color: #085041; }
+  .opt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; color: #501313; }
+  .opt-btn:disabled { cursor: default; }
+  .feedback-box { margin-top: 1rem; padding: 12px 16px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .feedback-box.correct { background: #E1F5EE; color: #085041; border: 1px solid #5DCAA5; }
+  .feedback-box.wrong { background: #FCEBEB; color: #501313; border: 1px solid #F09595; }
+  .next-btn { margin-top: 1.25rem; width: 100%; padding: 13px; font-size: 15px; font-weight: 500; background: #1D9E75; color: #fff; border: none; border-radius: 12px; cursor: pointer; transition: background 0.15s; }
+  .next-btn:hover { background: #0F6E56; }
+  .result-wrap { text-align: center; padding: 2rem 1rem; }
+  .result-emoji { font-size: 52px; margin-bottom: 1rem; }
+  .result-title { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 0.5rem; }
+  .result-score { font-size: 48px; font-weight: 700; color: #1D9E75; margin: 0.75rem 0; }
+  .result-sub { font-size: 15px; color: #666; margin-bottom: 1.75rem; }
+  .divider { height: 1px; background: #eee; margin: 1.5rem 0; }
+  .restart-btn { padding: 12px 32px; font-size: 15px; font-weight: 500; background: #1D9E75; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+  .restart-btn:hover { background: #0F6E56; }
+</style>
+</head>
+<body>
+<div id="quiz-wrap">
+  <h1>📡 Brazil Telecom Trivia</h1>
+  <div id="quiz-screen">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress" style="width:10%"></div></div>
+    <div class="q-header">
+      <span class="q-num" id="q-num">Question 1 of 10</span>
+      <span class="score-pill" id="score-pill">Score: 0</span>
+    </div>
+    <p class="q-text" id="q-text"></p>
+    <div class="options" id="options"></div>
+    <div class="feedback-box" id="feedback" style="display:none"></div>
+    <button class="next-btn" id="next-btn" style="display:none" onclick="nextQuestion()">Next question →</button>
+  </div>
+  <div id="result-screen" style="display:none"></div>
+</div>
+
+<script>
+const questions = [
+  { q: "Which Brazilian government agency is responsible for regulating the telecommunications sector?", opts: ["ANATEL","ANEEL","ANCINE","ANS"], answer: 0, fact: "ANATEL (Agência Nacional de Telecomunicações) was created in 1997 and is Brazil's main telecom regulator, overseeing spectrum, licensing, and consumer rights." },
+  { q: "Which company is the largest mobile operator in Brazil by number of subscribers?", opts: ["TIM Brasil","Claro Brasil","Vivo (Telefônica)","Oi"], answer: 2, fact: "Vivo, operated by Telefônica Brasil, is consistently the largest mobile carrier in Brazil, with over 90 million lines and strong 4G/5G coverage." },
+  { q: "In what year did Brazil officially auction its 5G spectrum, marking a major milestone for the technology?", opts: ["2019","2020","2021","2022"], answer: 2, fact: "Brazil held its landmark 5G spectrum auction in November 2021, raising around R$47 billion and setting obligations for rollout across the country." },
+  { q: "Which telecom operator went through a major financial restructuring and filed for bankruptcy protection in 2021?", opts: ["TIM Brasil","Claro","Oi","Nextel"], answer: 2, fact: "Oi filed for its second bankruptcy protection in 2021. Its mobile assets were later sold to Claro, TIM, and Vivo in 2022 for around R$16.5 billion." },
+  { q: "What does the acronym 'SMP' stand for in Brazilian telecom regulation?", opts: ["Serviço Móvel Pessoal","Sistema de Multicanal Público","Serviço Multimídia Privado","Sinal de Modulação de Pacote"], answer: 0, fact: "SMP (Serviço Móvel Pessoal) is the regulatory category that covers personal mobile services in Brazil — essentially what we call a cell phone plan." },
+  { q: "Which frequency band was primarily used to deliver 5G in Brazilian cities starting in 2022?", opts: ["700 MHz","2.5 GHz","3.5 GHz","26 GHz"], answer: 2, fact: "The 3.5 GHz band was the main band deployed for 5G in Brazilian capitals, offering a good balance of coverage and capacity for urban environments." },
+  { q: "Claro Brasil is the local brand of which global telecom group?", opts: ["Telefónica","América Móvil","Deutsche Telekom","Orange"], answer: 1, fact: "Claro is owned by América Móvil, the Mexican telecom giant controlled by billionaire Carlos Slim. It is one of the largest operators in Latin America." },
+  { q: "What is the name of the Brazilian government program aimed at expanding broadband connectivity to rural and underserved areas?", opts: ["Brasil Digital","Conecta Brasil","PGMC","PNBL"], answer: 3, fact: "The PNBL (Plano Nacional de Banda Larga) was launched to expand broadband access across Brazil, particularly in remote and low-income regions." },
+  { q: "Which technology standard is used by TIM Brasil as the backbone of its mobile network?", opts: ["CDMA","GSM / LTE / NR (5G)","WiMAX","TDMA"], answer: 1, fact: "TIM Brasil, like all major Brazilian operators, migrated fully to GSM/LTE networks and is now rolling out 5G NR (New Radio) across major cities." },
+  { q: "Brazil has one of the largest numbers of mobile connections in Latin America. Approximately how many mobile lines were active in Brazil as of recent years?", opts: ["Around 80 million","Around 150 million","Around 220 million","Around 300 million"], answer: 2, fact: "Brazil has approximately 220–230 million active mobile lines, reflecting a mobile penetration rate above 100% — meaning some people have more than one SIM." }
+];
+
+let current = 0, score = 0, answered = false;
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById('q-num').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('score-pill').textContent = `Score: ${score}`;
+  document.getElementById('progress').style.width = `${((current + 1) / questions.length) * 100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o;
+    btn.onclick = () => selectAnswer(i);
+    opts.appendChild(btn);
+  });
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  if (idx === q.answer) {
+    score++;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<strong>Correct!</strong> ${q.fact}`;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.answer].classList.add('correct');
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<strong>Not quite.</strong> The correct answer is <strong>${q.opts[q.answer]}</strong>. ${q.fact}`;
+  }
+  fb.style.display = 'block';
+  document.getElementById('score-pill').textContent = `Score: ${score}`;
+  const nxt = document.getElementById('next-btn');
+  nxt.textContent = current < questions.length - 1 ? 'Next question →' : 'See results →';
+  nxt.style.display = 'block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) showResult();
+  else loadQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  const pct = score / questions.length;
+  let emoji, title, sub;
+  if (pct === 1)       { emoji = '🏆'; title = 'Perfect score — telecom expert!'; sub = "Your team should be very impressed. You know Brazil's telecom landscape inside out."; }
+  else if (pct >= 0.8) { emoji = '📡'; title = 'Excellent result!'; sub = "Strong knowledge of the Brazilian telecom market. Just a couple of blind spots to explore."; }
+  else if (pct >= 0.6) { emoji = '📶'; title = 'Solid performance!'; sub = "Good foundation. A few more questions and you'll be a telecom guru."; }
+  else if (pct >= 0.4) { emoji = '🔌'; title = 'Getting there!'; sub = "Some areas to brush up on — the industry has a lot of moving parts."; }
+  else                  { emoji = '📻'; title = 'Room to grow!'; sub = "Time to tune in to the Brazilian telecom world. Great learning opportunity for your team!"; }
+  rs.innerHTML = `<div class="result-wrap"><div class="result-emoji">${emoji}</div><p class="result-title">${title}</p><div class="result-score">${score} / ${questions.length}</div><p class="result-sub">${sub}</p><div class="divider"></div><p style="font-size:13px;color:#888;margin-bottom:1.25rem;">Quer tentar de novo?</p><button class="restart-btn" onclick="restartQuiz()">Play again</button></div>`;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
